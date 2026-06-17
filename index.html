@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Razorpay Demo</title>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+    <h1>Razorpay Test Payment</h1>
+
+    <button onclick="payNow()">Pay ₹1</button>
+
+    <script>
+    async function payNow() {
+        const response = await fetch('/api/create-order');
+        const order = await response.json();
+
+        const options = {
+            key: order.key,
+            amount: order.amount,
+            currency: order.currency,
+            name: "The Creator Studio",
+            description: "Test Payment",
+            order_id: order.id,
+
+            handler: async function (response) {
+                const verify = await fetch('/api/verify-payment', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(response)
+                });
+
+                const result = await verify.json();
+                alert(result.message);
+            }
+        };
+
+        const rzp = new Razorpay(options);
+        rzp.open();
+    }
+    </script>
+</body>
+</html>
